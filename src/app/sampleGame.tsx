@@ -86,7 +86,7 @@ export function useSampleSteps(): Step[] {
   const [own, setOwn] = useState<Record<number, Marks>>({});
 
   // No ⓘ (hidden by the styles): the tutorial shows it earlier, and the letters need the room on a phone.
-  const board = (count: number, marks: Marks, onMark?: (letter: string) => void) => (
+  const board = (count: number, marks: Marks, onMark?: (letter: string, backwards?: boolean) => void) => (
     <div class="tut-live">
       <InSet marks={marks} />
       <History guesses={GUESSES.slice(0, count)} newestFirst={false} marks={marks} onMark={onMark}
@@ -104,7 +104,7 @@ export function useSampleSteps(): Step[] {
       body: (
         <>
           <p>{text}</p>
-          {board(i + 1, marks, (c) => setOwn({ ...own, [i]: cycleMark(marks, c) }))}
+          {board(i + 1, marks, (c, back) => setOwn({ ...own, [i]: cycleMark(marks, c, back) }))}
           {/* Read out as it changes, so a screen reader hears each tap land. */}
           <p class={left.length ? 'tut-task' : 'tut-task done'} role="status">
             {left.length === 0 ? (nothing ? 'Nothing to mark. Next brings the next guess.' : '✓ That\'s it.')

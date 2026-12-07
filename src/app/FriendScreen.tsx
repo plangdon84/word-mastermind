@@ -724,8 +724,8 @@ export function FriendScreen({
             ) : (
               <History guesses={yourGuesses} newestFirst={newestFirst} openDef={openYou}
                 marks={shownMarks} practiceFrom={playOn.guesses.length > 0 ? view.yourGuesses.length : undefined}
-                onMark={medium && !over ? (letter) => setMarks(cycleMark(marks, letter))
-                  : medium && practising ? (letter) => playOn.setMarks(cycleMark(playOn.marks, letter)) : undefined}
+                onMark={medium && !over ? (letter, back) => setMarks(cycleMark(marks, letter, back))
+                  : medium && practising ? (letter, back) => playOn.setMarks(cycleMark(playOn.marks, letter, back)) : undefined}
                 onToggleDef={(i) => setOpenYou(openYou === i ? -1 : i)} />
             )}
           </section>

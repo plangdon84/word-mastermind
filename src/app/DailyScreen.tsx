@@ -22,7 +22,7 @@ import { countdownText, DAILY_NAME, dailyErrorMessage, dayEndingStartText, dayEn
 import { displayName, type Profile } from './profileStorage';
 import { openReport, WordReportContext, type ReportRequest } from './reportIssue';
 import {
-  formatClock, FoundButton, FoundSoFar, RankBySwitch, RushBar, RushBoard, RushDots, RushSummary, RushWords, someFound, spentSeconds,
+  formatClock, FoundButton, useFoundNotice, FoundSoFar, RankBySwitch, RushBar, RushBoard, RushDots, RushSummary, RushWords, someFound, spentSeconds,
   type RushWordRow,
 } from './rushParts';
 import type { Settings } from './settings';
@@ -224,6 +224,7 @@ export function DailyScreen({ mode = 'daily', settings, onBoardRankBy, profile, 
   const now = localNow + offset;
 
   const run = today?.run ?? null;
+  const foundNotice = useFoundNotice(run?.words ?? null, run?.current ?? null);
   const playing = run?.status === 'playing';
   /** Paused: the clock is stopped and the board covered until Resume (README "Daily Rush"). */
   const paused = playing && run?.pausedAt != null;
@@ -443,10 +444,10 @@ export function DailyScreen({ mode = 'daily', settings, onBoardRankBy, profile, 
       .finally(() => setStarting(false));
   };
 
-  const markLetter = (letter: string) => {
+  const markLetter = (letter: string, backwards = false) => {
     if (!run) return;
     const all = run.words.map((_, i) => marks[i] ?? {});
-    setMarks(all.map((m, i) => (i === run.current ? cycleMark(m, letter) : m)));
+    setMarks(all.map((m, i) => (i === run.current ? cycleMark(m, letter, backwards) : m)));
   };
 
   const clock = run ? formatClock(dailyElapsedMs(run, !playing, now) / 1000) : '0:00';
@@ -602,7 +603,7 @@ export function DailyScreen({ mode = 'daily', settings, onBoardRankBy, profile, 
 
         {run && word && !paused && !found && (
           <RushBoard difficulty={difficulty} guesses={word.guesses} newestFirst={settings.newestFirst[difficulty]}
-            label={set ? `Your guesses at word ${run.current + 1}` : 'Your guesses'}
+            label={set ? `Your guesses at word ${run.current + 1}` : 'Your guesses'} foundNotice={foundNotice}
             emptyText={!set
               ? `${run.day === today.day ? "Today's" : "Yesterday's"} word: type a 5-letter word and press Enter.`
               : run.current === 0

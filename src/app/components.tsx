@@ -14,17 +14,21 @@ const letterName = (letter: string) => `Letter ${letter.toUpperCase()}`;
 
 /**
  * A round letter bubble. With `onTap` (Medium) it is a button that cycles the
- * letter's mark; without it (Hard, input, result) it is plain text.
+ * letter's mark, backwards on a mouse's right-click (Dev Plan item 19zx), which
+ * then never opens the browser's menu; without it (Hard, input, result) it is
+ * plain text. A long press on a phone is left as it was.
  */
 export function Bubble({ letter, mark = 'unmarked', class: extra = '', onTap, readMark = false }: {
   letter: string;
   mark?: Mark;
   class?: string;
-  onTap?: () => void;
+  onTap?: (backwards?: boolean) => void;
   /** Easy's guess list: a screen reader hears the app's mark too, as it's shown. */
   readMark?: boolean;
 }) {
   const cls = ['bubble', mark === 'unmarked' ? '' : mark, extra].filter(Boolean).join(' ');
+  /** Whether the press now ending is a mouse's right button, not a phone's long press. */
+  const rightClick = useRef(false);
   if (!onTap) {
     if (!letter) return <span class={cls} />;
     return (
@@ -37,7 +41,14 @@ export function Bubble({ letter, mark = 'unmarked', class: extra = '', onTap, re
     );
   }
   return (
-    <button type="button" class={cls} onClick={onTap}
+    <button type="button" class={cls} onClick={() => onTap()}
+      onPointerDown={(e) => { rightClick.current = e.pointerType === 'mouse' && e.button === 2; }}
+      onContextMenu={(e) => {
+        if (!rightClick.current) return;
+        rightClick.current = false;
+        e.preventDefault();
+        onTap(true);
+      }}
       aria-label={`${letterName(letter)}, ${MARK_LABEL[mark]}. Tap to change.`}>
       {letter}
     </button>
@@ -179,7 +190,8 @@ export function History({
   emptyText?: string;
   /** Medium: your letter marks, and what tapping a letter does. Easy: the app's marks, not tappable. */
   marks?: Marks;
-  onMark?: (letter: string) => void;
+  /** `backwards` on a right-click (Dev Plan item 19zx). */
+  onMark?: (letter: string, backwards?: boolean) => void;
   newestFirst: boolean;
   openDef: number;
   onToggleDef: (index: number) => void;
@@ -213,7 +225,7 @@ export function History({
                 <div class="letters">
                   {[...g.guess].map((c, j) => (
                     <Bubble key={j} letter={c} mark={marks?.[c] ?? 'unmarked'}
-                      onTap={onMark && (() => onMark(c))} readMark={!!marks} />
+                      onTap={onMark && ((back) => onMark(c, back))} readMark={!!marks} />
                   ))}
                 </div>
               </>

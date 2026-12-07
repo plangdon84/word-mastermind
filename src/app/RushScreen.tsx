@@ -13,7 +13,7 @@ import { HowToPlay, ReplaceGamePanel, type Review } from './panels';
 import { ShareResult } from './ShareResult';
 import { soloRushShareText } from './shareText';
 import {
-  formatClock, formatClockUp, FoundButton, FoundSoFar, rushScoreText, RushBar, RushBoard, RushDots, RushSummary, RushWords, someFound,
+  formatClock, formatClockUp, FoundButton, useFoundNotice, FoundSoFar, rushScoreText, RushBar, RushBoard, RushDots, RushSummary, RushWords, someFound,
   type RushWordRow,
 } from './rushParts';
 import { BadgeToast } from './Badge';
@@ -129,6 +129,7 @@ export function RushScreen({ settings, profile, onProfile, resume, onExit, revie
     }
     : undefined;
   const word = run.results[run.current];
+  const foundNotice = useFoundNotice(run.results, run.current);
   const wordMarks = marks[run.current] ?? {};
   const checks = useCheckLimit(`rush:${id}:${run.current}`);
   const shownMarks = useShownMarks(difficulty, wordMarks, word?.guesses ?? NO_GUESSES);
@@ -163,8 +164,8 @@ export function RushScreen({ settings, profile, onProfile, resume, onExit, revie
   // In ☰ and on the header's difficulty bubble: once a word has a guess, only easier levels.
   const difficultyChoice = over ? undefined
     : { onDifficulty: changeDifficulty, guessed: run.results.some((r) => r.guesses.length > 0) };
-  const markLetter = (letter: string) =>
-    setMarks(marks.map((m, i) => (i === run.current ? cycleMark(m, letter) : m)));
+  const markLetter = (letter: string, backwards = false) =>
+    setMarks(marks.map((m, i) => (i === run.current ? cycleMark(m, letter, backwards) : m)));
 
   // The stopwatch ticks while the run is on.
   useEffect(() => {
@@ -474,7 +475,7 @@ export function RushScreen({ settings, profile, onProfile, resume, onExit, revie
 
         {!over && !paused && !found && (
           <RushBoard difficulty={difficulty} guesses={word.guesses} newestFirst={settings.newestFirst[difficulty]}
-            label={`Your guesses at word ${run.current + 1}`}
+            label={`Your guesses at word ${run.current + 1}`} foundNotice={foundNotice}
             emptyText={run.current === 0
               ? 'No guesses yet. Type a 5-letter word and press Enter.'
               : `Word ${run.current + 1}: no guesses yet.`}

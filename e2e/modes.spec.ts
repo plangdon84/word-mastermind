@@ -53,6 +53,32 @@ test('Practice: refuses bad words, then a win is saved to the history', async ({
   await expect.poll(() => historyCount(page)).toBe(before + 1);
 });
 
+test('Medium: a right-click cycles a mark backwards, with no browser menu (item 19zx)', async ({ page }) => {
+  await unlockAll(page);
+  const secret = await startSolo(page);
+  const miss = secret === 'crane' ? 'storm' : 'crane';
+  await guess(page, miss);
+  const letter = miss[0].toUpperCase();
+  const bubble = page.locator('.history').getByRole('button', { name: new RegExp(`^Letter ${letter},`) });
+  await expect(bubble).toHaveAttribute('aria-label', /unmarked/);
+  const menuOpened = () => page.evaluate(() => (window as unknown as { menus: boolean[] }).menus);
+  await page.evaluate(() => {
+    const w = window as unknown as { menus: boolean[] };
+    w.menus = [];
+    document.addEventListener('contextmenu', (e) => w.menus.push(!e.defaultPrevented));
+  });
+  await bubble.click({ button: 'right' });
+  await expect(bubble).toHaveAttribute('aria-label', /marked out/);
+  await bubble.click({ button: 'right' });
+  await expect(bubble).toHaveAttribute('aria-label', /marked in/);
+  await bubble.click({ button: 'right' });
+  await expect(bubble).toHaveAttribute('aria-label', /unmarked/);
+  expect(await menuOpened()).toEqual([false, false, false]);
+  // A left click still goes forwards.
+  await bubble.click();
+  await expect(bubble).toHaveAttribute('aria-label', /marked in/);
+});
+
 test('two player vs. the computer: finding its word ends the game', async ({ page }) => {
   await unlockAll(page);
   await modeButton(page, 'Two player').click();
@@ -82,6 +108,13 @@ test('Solo Crush: four words in a row, then the result', async ({ page }) => {
   // Found so far shows only the words found, in place of the board, until Back (Dev Plan item 18zr).
   await expect(button(page, 'Found so far')).toHaveCount(0);
   await guess(page, words[0]);
+  // The board moves on at once, under a banner saying so for about 3 seconds (Dev Plan item 19zx).
+  const banner = page.locator('.found-banner');
+  await expect(banner).toContainText('Found it!');
+  await expect(banner.locator('.found-word')).toHaveText(words[0].toUpperCase());
+  await expect(banner.locator('.found-next')).toHaveText('Word 2 of 4 next');
+  await expect(page.getByText(/Word 2: no guesses yet/)).toBeVisible();
+  await expect(banner).toHaveCount(0, { timeout: 6000 });
   // A no-break space: the button's flex layout drops a plain one at the start of the span ("Foundso far").
   await expect(button(page, 'Found so far').locator('.found-rest')).toHaveJSProperty('textContent', '\u00a0so far');
   await button(page, 'Found so far').click();

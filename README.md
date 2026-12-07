@@ -527,6 +527,14 @@ in a finished run and a review as well, unless every word was found, since
 the result then lists them all. On the narrowest phones it reads **Found…**.
 The Daily Word, a single word, has none.
 
+**Found it** (Dev Plan item 19zx, Issues 321 and 323 in the archive): in
+every Word Set, finding a word that isn't the last clears the board for the
+next word at once, as before, and a short banner over the top of the new
+board says **Found it!**, the word, and which word of 4 is next (**Word 2 of
+4 next**) for about 3 seconds. The clock doesn't wait for it, so no time is
+lost. Giving a word up shows none, and the last word goes straight to the
+result.
+
 - **Solo Rush** (built, no backend): *"Practice solving multiple secret
   words in a timed trial."* **4 random secret words** against a stopwatch
   (5 felt too long in playtesting).
@@ -848,7 +856,10 @@ guess bubbles keep their grey.
 
 - **Medium:** tapping a letter bubble in the history cycles that letter
   unmarked → in → out → unmarked (a physical Enter afterwards submits the
-  guess; it doesn't cycle the bubble again). A mark applies to the letter across every
+  guess; it doesn't cycle the bubble again). On a computer, a right-click
+  cycles it backwards, unmarked → out → in → unmarked, and the browser's
+  right-click menu doesn't open over the letters (Dev Plan item 19zx,
+  Issue 322 in the archive); phones are unchanged, with no long press. A mark applies to the letter across every
   guess, so marking one `a` as in turns every `a` green. The ☰ menu's
   **Highlights** offers **Check for mistakes**, which says only whether your marks fit
   every score so far (some set of 5 different letters could score each guess

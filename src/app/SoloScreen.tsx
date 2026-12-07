@@ -265,7 +265,7 @@ export function SoloScreen({ settings, profile, onProfile, resume, onExit, revie
         ) : (
           <History guesses={game.guesses} newestFirst={settings.newestFirst[difficulty]} openDef={openDef}
             marks={shownMarks}
-            onMark={medium && !reviewing ? (letter) => setMarks(cycleMark(marks, letter)) : undefined}
+            onMark={medium && !reviewing ? (letter, back) => setMarks(cycleMark(marks, letter, back)) : undefined}
             onToggleDef={(i) => setOpenDef(openDef === i ? -1 : i)} />
         )}
 
