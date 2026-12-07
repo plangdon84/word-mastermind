@@ -26,6 +26,14 @@ async function expectAccessible(page: Page) {
   expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.failureSummary ?? ''}`).join('; ')}`)).toEqual([]);
 }
 
+/**
+ * Waits for the app to take in the server's answer to a guess: the input is
+ * empty again, as a player sees it. The response alone comes a moment before
+ * the app clears the input, and letters typed in that moment are dropped
+ * (Dev Plan item 19zy).
+ */
+const answered = (page: Page) => expect(page.getByRole('img', { name: 'Current guess: empty' })).toBeVisible();
+
 test('Practice: refuses bad words, then a win is saved to the history', async ({ page }) => {
   await unlockAll(page);
   const secret = await startSolo(page);
@@ -157,6 +165,7 @@ test("Daily Set: today's words, once a day", async ({ page }) => {
     await guess(page, word);
     const { run } = await (await reply).json() as { run: { words: { guesses: { guess: string; isWin: boolean }[] }[] } };
     if (run.words.some((w) => w.guesses.some((g) => g.isWin && g.guess === word))) remaining.splice(remaining.indexOf(word), 1);
+    if (remaining.length > 0) await answered(page);
   }
   await expect(result).toBeVisible();
   // Its badges (Daily Set on Medium, at least) show here, as other modes' do (issue 231).
@@ -193,6 +202,7 @@ test('Daily Word: one word for everyone, once a day, on its own board', async ({
   const reply = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/daily/word/guess');
   await guess(page, 'storm');
   await reply;
+  await answered(page);
   // e2e/worker.ts sets the test Daily Word.
   await guess(page, TEST_DAILY_WORD);
   const result = page.locator('.rush-result');

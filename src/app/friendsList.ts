@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ApiIdentity } from './apiIdentity';
-import { friendsApi, type FriendsList } from './friendsApi';
+import { friendsApi, FriendsApiError, type FriendsList } from './friendsApi';
+import { keepTrying } from './retry';
+
+/** A failure that may pass if tried again: a lost connection, a busy server or a server error. */
+export const passingFailure = (e: unknown): boolean =>
+  !(e instanceof FriendsApiError) || e.code === 'unreachable' || e.status === 429 || e.status >= 500;
 
 /**
  * Your friends list from the server, loaded once `identity` is signed in,
- * and again whenever you come back to the page. Null until it arrives, or
- * without a session.
+ * and again whenever you come back to the page; a load that fails for a
+ * passing reason is tried again (Dev Plan item 19zy). Null until it arrives,
+ * or without a session.
  */
 export function useFriendsList(apiUrl: string | null, identity: ApiIdentity): [FriendsList | null, (list: FriendsList) => void] {
   const [list, setListState] = useState<FriendsList | null>(null);
@@ -20,11 +26,17 @@ export function useFriendsList(apiUrl: string | null, identity: ApiIdentity): [F
       setListState(null);
       return;
     }
-    let live = true;
     const api = friendsApi(apiUrl, identity);
+    let stop = () => {};
     const look = () => {
+      stop();
       const before = changes.current;
-      void api.list().then((l) => live && changes.current === before && setListState(l), () => {});
+      stop = keepTrying(() => api.list(), {
+        done: (l) => {
+          if (changes.current === before) setListState(l);
+        },
+        failed: passingFailure,
+      });
     };
     look();
     const onVisible = () => {
@@ -32,7 +44,7 @@ export function useFriendsList(apiUrl: string | null, identity: ApiIdentity): [F
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => {
-      live = false;
+      stop();
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [apiUrl, identity]);

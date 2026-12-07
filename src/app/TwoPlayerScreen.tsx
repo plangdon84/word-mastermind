@@ -1,5 +1,5 @@
 import type { OpenProfile } from './profilePages';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   canPlayOn, concede, createTwoPlayerGame, cycleMark, earlierGuess, HISTORY_VERSION, isTwoPlayerOver, pickComputerGuess, pickFirstSide, pickRandomSecret,
   SECRET_WORDS, setTwoPlayerDifficulty, submitTurn, FEATURES, SUGGEST_LIMIT, suggestTwoPlayer, toTwoPlayerRecord, whoseTurn,
@@ -165,7 +165,8 @@ export function TwoPlayerScreen({ settings, profile, onProfile, resume, onExit, 
   /** Set when this tab takes another's save: that's never saved back, as it could replace a newer one. */
   const adopted = useRef(false);
   // A reviewed game is already saved, and must not replace the game in progress.
-  useEffect(() => {
+  // Saved before the screen shows it (Dev Plan item 19zy), so a reload or a closed tab straight after a guess keeps it.
+  useLayoutEffect(() => {
     if (adopted.current) {
       adopted.current = false;
       return;
