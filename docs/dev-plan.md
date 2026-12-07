@@ -19,12 +19,34 @@ in Done below) shipped to `main` in PR #97, after 2.7.1 (19zn and 19zq)
 in PR #96. Release 2.8.1 (19zt, 19zu and 19zw, in Done below) shipped
 in PR #110, and 2.8.2 (19zv and 19k, in Done below) in PR #116.
 
+**Stack 2.9.0** (planned with the owner on 7 December 2026; run by
+`/execute-stack`)
+
+- Release PR: not opened yet. Each item is its own PR into the release
+  branch, never into `main`
+- Items, in merge order: 19zx, 19zy. The plan's order
+- Threads: single (owner, 7 December 2026). Only two items, and both touch
+  the Rush with Friends screen (19zx's banner, 19zy's lobby look), so 19zy
+  starts once 19zx merges
+- Release note (OK'd by the owner, 7 December 2026), added by the release
+  PR, never an item PR: "Finding a word in a set now says so before the
+  next word", "On a computer, right-click a letter to cycle its mark
+  backwards on Medium", "Bug fixes and improvements" (19zy and SCHWA have
+  no line of their own beyond the last one)
+- Migrations: none; an item that finds it needs one asks the coordinator
+  for the next number (`0037`)
+- Review: none (app only). If an item ends up changing `worker/`, the
+  review gate runs once on the release PR over the whole stack after the
+  last item merges; item PRs skip it
+- The release PR alone edits this plan and `src/app/releases.ts`: it
+  ticks each item and moves it to **Done** as its PR merges
+
 - [ ] **19zx. A found word says so, right-click marks and SCHWA** (issues
   plangdon84/word-mastermind-archive#321,
   plangdon84/word-mastermind-archive#323,
   plangdon84/word-mastermind-archive#322 and
-  plangdon84/word-mastermind-archive#320; app only; a feature release,
-  its notes OK'd by the owner before the first commit)
+  plangdon84/word-mastermind-archive#320; app only; 2.9.0, first in its
+  stack, its note in the Stack block)
   - Issues 321 and 323: finding a word in a set clears the board for the
     next word with no sign it was found, so a player thought their guesses
     had vanished. Keep the board clearing, and show a short banner for
@@ -45,7 +67,7 @@ in PR #110, and 2.8.2 (19zv and 19k, in Done below) in PR #116.
   plangdon84/word-mastermind-archive#317,
   plangdon84/word-mastermind-archive#316 and
   plangdon84/word-mastermind-archive#315; tests and small app fixes, no
-  rule changes)
+  rule changes; 2.9.0, stacked on 19zx)
   - Issue 318: in Rush with Friends, the look at the lobby after a failed
     action goes through the same check as the other looks (19k's), so it
     can't briefly show an older lobby
