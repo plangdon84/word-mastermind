@@ -114,7 +114,8 @@ needed. Ask the questions for every issue before writing anything.
 ## 5. Update `docs/dev-plan.md` (public)
 
 - New items take the next free letter after the last item (18f, 18g, …).
-  Never renumber.
+  Never renumber. A suffix has at most two letters (owner, 7 December
+  2026): after 19zz the next item is 20a, up to 20zz, then 21a.
 - Each item reads: `- [ ] **18x. Title** (issues
   plangdon84/word-mastermind-archive#N and
   plangdon84/word-mastermind-archive#M; app only / worker, review gate)`,

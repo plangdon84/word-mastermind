@@ -9,6 +9,9 @@ keep their order as 19a onwards (18zf → 19a, 18e → 19b, 17d → 19c, 17c →
 19d, 18da → 19e, 18zk → 19f, 18zl → 19g, 18zm → 19h, 12a → 19i, and
 Competitive Rush shared places → 19j). Done items keep their numbers.
 
+New items take at most two suffix letters (owner, 7 December 2026): the
+next item after 19zz is 20a, up to 20zz, then 21a.
+
 **Next, in this order**
 
 Release 2.7.2 (the stack of 19zj, 19zk, 19zl, 19zm, 19zo and 19zp, all

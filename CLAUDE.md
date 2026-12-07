@@ -640,7 +640,8 @@ tick its box in the same PR and move it to the top of **Done** (latest first).
 If the plan changes, update `docs/dev-plan.md` first. Item numbers never shift: a new item
 takes a letter (like 13b). The one exception, on 1 November 2026: the
 owner renumbered the items left after 18zx as 19a onwards, in the same
-order (the map is at the top of the plan's **To build**).
+order (the map is at the top of the plan's **To build**). A suffix has at most two letters
+(owner, 7 December 2026): after 19zz comes 20a, up to 20zz, then 21a.
 
 When the owner says "start the next dev item" (or names one), it always
 means this repository's (`plangdon84/word-mastermind`) `docs/dev-plan.md`,
