@@ -22,8 +22,8 @@ in PR #110, and 2.8.2 (19zv and 19k, in Done below) in PR #116.
 **Stack 2.9.0** (planned with the owner on 7 December 2026; run by
 `/execute-stack`)
 
-- Release PR: not opened yet. Each item is its own PR into the release
-  branch, never into `main`
+- Release PR: branch `claude/epic-babbage-vy5k3u` into `main`. Each item
+  is its own PR into that branch, never into `main`
 - Items, in merge order: 19zx, 19zy. The plan's order
 - Threads: single (owner, 7 December 2026). Only two items, and both touch
   the Rush with Friends screen (19zx's banner, 19zy's lobby look), so 19zy
