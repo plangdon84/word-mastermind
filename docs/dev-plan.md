@@ -1,6 +1,6 @@
 # Dev Plan
 
-Triaged with the owner on 24 November 2026: item 19zw, and six more reported words in 19zu. Before that, 18 November 2026: items 19zt to 19zv (19zr and 19zs added with the owner on 17 November 2026). Before that, 10 November 2026: items 19zj to 19zq (the full-codebase review's issues). Items 19zh and 19zi added with the owner on 10 November 2026. Last triaged with the owner: 9 November 2026, second pass (item 19zf, first in Next at the owner's word). Before that, 9 November 2026 (items 19zd and 19ze; 19y dropped), and 5 November 2026 (items 19z and 19za; release 2.4.0 planned the same day; 19zb and Issue 282 under 19k added after it shipped). Release 2.3.0 planned on 4 November 2026. Items 19o to 19q added with the owner on 3 November 2026.
+Triaged with the owner on 7 December 2026: items 19zx to 19zz. Before that, 24 November 2026: item 19zw, and six more reported words in 19zu. Before that, 18 November 2026: items 19zt to 19zv (19zr and 19zs added with the owner on 17 November 2026). Before that, 10 November 2026: items 19zj to 19zq (the full-codebase review's issues). Items 19zh and 19zi added with the owner on 10 November 2026. Last triaged with the owner: 9 November 2026, second pass (item 19zf, first in Next at the owner's word). Before that, 9 November 2026 (items 19zd and 19ze; 19y dropped), and 5 November 2026 (items 19z and 19za; release 2.4.0 planned the same day; 19zb and Issue 282 under 19k added after it shipped). Release 2.3.0 planned on 4 November 2026. Items 19o to 19q added with the owner on 3 November 2026.
 
 ## To build
 
@@ -15,6 +15,66 @@ Release 2.7.2 (the stack of 19zj, 19zk, 19zl, 19zm, 19zo and 19zp, all
 in Done below) shipped to `main` in PR #97, after 2.7.1 (19zn and 19zq)
 in PR #96. Release 2.8.1 (19zt, 19zu and 19zw, in Done below) shipped
 in PR #110, and 2.8.2 (19zv and 19k, in Done below) in PR #116.
+
+- [ ] **19zx. A found word says so, right-click marks and SCHWA** (issues
+  plangdon84/word-mastermind-archive#321,
+  plangdon84/word-mastermind-archive#323,
+  plangdon84/word-mastermind-archive#322 and
+  plangdon84/word-mastermind-archive#320; app only; a feature release,
+  its notes OK'd by the owner before the first commit)
+  - Issues 321 and 323: finding a word in a set clears the board for the
+    next word with no sign it was found, so a player thought their guesses
+    had vanished. Keep the board clearing, and show a short banner for
+    about 3 seconds ("Found it", the word, and which word of 4 is next)
+    while the board moves on, so no time is lost. The same in Solo Rush,
+    the Daily Set and Rush with Friends (owner, 7 December 2026)
+  - Issue 322: on a computer, a right-click on a letter at Medium cycles
+    its mark backwards (unmarked → out → in → unmarked), the opposite of a
+    left click, and the browser's right-click menu no longer opens over
+    the letters. Phones unchanged, no long press (owner, 7 December 2026).
+    Every screen with Medium marks, and the tutorial's sample game if it
+    takes marks; README "User Interface" updated
+  - Issue 320: SCHWA comes off the guess list (`wordlist/rules/ban.txt`;
+    it was never on the secret list); old games that used it still replay.
+    `npm run wordlist` and `npm run test:wordlist`
+- [ ] **19zy. Test and review follow-ups from 2.8.1 and 2.8.2** (issues
+  plangdon84/word-mastermind-archive#318,
+  plangdon84/word-mastermind-archive#317,
+  plangdon84/word-mastermind-archive#316 and
+  plangdon84/word-mastermind-archive#315; tests and small app fixes, no
+  rule changes)
+  - Issue 318: in Rush with Friends, the look at the lobby after a failed
+    action goes through the same check as the other looks (19k's), so it
+    can't briefly show an older lobby
+  - Issues 316 and 317: four browser tests that fail at random (the
+    friends-list challenge's Add button on CI; WebKit's internal error on
+    the setup step's reload; the Daily Word's second guess typed right
+    after the first answer; the offline single player guess after
+    reloading). Find each one's cause and fix it; never skip or loosen a
+    test. For the Add button, keep the trace and worker log of a failing
+    run, and consider retrying a failed invite check or friends-list load
+    in the app rather than waiting for the page to be shown again
+  - Issue 315: clear staging's friend profile index (`profile_games`)
+    once, so it rebuilds without 19zw's first version's rows (production
+    untouched); the solve-time stat skips blank words, so a hidden ladder
+    game can never count its first guess as the solve
+- [ ] **19zz. Host-picked Rush with Friends** (issue
+  plangdon84/word-mastermind-archive#319; worker and app, review gate; a
+  feature release, its notes OK'd by the owner before the first commit)
+  - A Rush with Friends lobby whose host doesn't play: they pick the 4
+    words and a theme. Decided with the owner on 7 December 2026:
+  - Words from the secret list only, with the usual secret word rules (no
+    repeated letters); the server checks them, and never sends them to
+    players until found, as today
+  - The theme is a short line shown to players from the start, on the
+    lobby and during play, like the Daily Set's; it passes the name filter
+    (`isOffensive`)
+  - The host watches each player's progress live (words found, guesses
+    used, time), never their guesses, as players see of each other today
+  - Only signed-in players can host one; computers can still fill seats,
+    playing the host's words
+  - Players' games count as any Rush with Friends: history, lobby wins and
+    Rush levels. README "Rush with Friends" updated
 
 **Later**
 
