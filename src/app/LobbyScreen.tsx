@@ -221,18 +221,22 @@ export function LobbyScreen({ settings, onRankBy, profile, identity, signedIn, o
     if (busy.current) return null;
     busy.current = true;
     actions.current++;
+    let failed = false;
     try {
       const a = await call();
       setAnswer(a);
       return a;
     } catch (e) {
       fail(e, guess);
-      // The lobby may have moved on (the time ran out, the host started it): show where it is now.
-      api.get(answerRef.current?.lobby.code ?? '').then(setAnswer, () => {});
+      failed = true;
       return null;
     } finally {
       actions.current++;
       busy.current = false;
+      // The lobby may have moved on (the time ran out, the host started it): show where it is now,
+      // through the same check as every other look, so an action sent meanwhile isn't undone (Dev Plan item 19zy).
+      const lobbyCode = answerRef.current?.lobby.code;
+      if (failed && lobbyCode) look(lobbyCode);
     }
   };
 
