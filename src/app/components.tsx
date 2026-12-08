@@ -200,9 +200,20 @@ export function History({
 }) {
   const wrap = useNewestInView(guesses.length, newestFirst);
   useOpenDefinitionInView(wrap, openDef, useDefinition(guesses[openDef]?.guess).status);
+  /**
+   * Medium on a computer: a right-click anywhere in the box never opens the browser's menu, so one
+   * that just misses a letter does nothing (tester's feedback on Dev Plan item 19zx). Phones unchanged.
+   */
+  const rightClick = useRef(false);
 
   return (
-    <div class="history-wrap" ref={wrap}>
+    <div class="history-wrap" ref={wrap}
+      onPointerDown={onMark && ((e) => { rightClick.current = e.pointerType === 'mouse' && e.button === 2; })}
+      onContextMenu={onMark && ((e) => {
+        if (!rightClick.current) return;
+        rightClick.current = false;
+        e.preventDefault();
+      })}>
       <ol class={newestFirst ? 'history flip' : 'history'} aria-label={label}>
         {guesses.length === 0 && <li class="empty">{emptyText}</li>}
         {guesses.map((g, i) => [
