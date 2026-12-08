@@ -41,27 +41,6 @@ in PR #110, and 2.8.2 (19zv and 19k, in Done below) in PR #116.
 - The release PR alone edits this plan and `src/app/releases.ts`: it
   ticks each item and moves it to **Done** as its PR merges
 
-- [ ] **19zx. A found word says so, right-click marks and SCHWA** (issues
-  plangdon84/word-mastermind-archive#321,
-  plangdon84/word-mastermind-archive#323,
-  plangdon84/word-mastermind-archive#322 and
-  plangdon84/word-mastermind-archive#320; app only; 2.9.0, first in its
-  stack, its note in the Stack block)
-  - Issues 321 and 323: finding a word in a set clears the board for the
-    next word with no sign it was found, so a player thought their guesses
-    had vanished. Keep the board clearing, and show a short banner for
-    about 3 seconds ("Found it", the word, and which word of 4 is next)
-    while the board moves on, so no time is lost. The same in Solo Rush,
-    the Daily Set and Rush with Friends (owner, 7 December 2026)
-  - Issue 322: on a computer, a right-click on a letter at Medium cycles
-    its mark backwards (unmarked → out → in → unmarked), the opposite of a
-    left click, and the browser's right-click menu no longer opens over
-    the letters. Phones unchanged, no long press (owner, 7 December 2026).
-    Every screen with Medium marks, and the tutorial's sample game if it
-    takes marks; README "User Interface" updated
-  - Issue 320: SCHWA comes off the guess list (`wordlist/rules/ban.txt`;
-    it was never on the secret list); old games that used it still replay.
-    `npm run wordlist` and `npm run test:wordlist`
 - [ ] **19zy. Test and review follow-ups from 2.8.1 and 2.8.2** (issues
   plangdon84/word-mastermind-archive#318,
   plangdon84/word-mastermind-archive#317,
@@ -169,6 +148,28 @@ in PR #110, and 2.8.2 (19zv and 19k, in Done below) in PR #116.
   view during play
 
 ## Done, latest first
+
+- [x] **19zx. A found word says so, right-click marks and SCHWA** (2.9.0, PR #122; issues
+  plangdon84/word-mastermind-archive#321,
+  plangdon84/word-mastermind-archive#323,
+  plangdon84/word-mastermind-archive#322 and
+  plangdon84/word-mastermind-archive#320; app only; 2.9.0, first in its
+  stack, its note in the Stack block)
+  - Issues 321 and 323: finding a word in a set clears the board for the
+    next word with no sign it was found, so a player thought their guesses
+    had vanished. Keep the board clearing, and show a short banner for
+    about 3 seconds ("Found it", the word, and which word of 4 is next)
+    while the board moves on, so no time is lost. The same in Solo Rush,
+    the Daily Set and Rush with Friends (owner, 7 December 2026)
+  - Issue 322: on a computer, a right-click on a letter at Medium cycles
+    its mark backwards (unmarked → out → in → unmarked), the opposite of a
+    left click, and the browser's right-click menu no longer opens over
+    the letters. Phones unchanged, no long press (owner, 7 December 2026).
+    Every screen with Medium marks, and the tutorial's sample game if it
+    takes marks; README "User Interface" updated
+  - Issue 320: SCHWA comes off the guess list (`wordlist/rules/ban.txt`;
+    it was never on the secret list); old games that used it still replay.
+    `npm run wordlist` and `npm run test:wordlist`
 
 **Stack 2.8.2, shipped in PR #116** (planned with the owner on 25 November 2026;
 run by `/execute-stack`)
