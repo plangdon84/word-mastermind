@@ -9,7 +9,8 @@ import {
   formatFriendCode, friendMessage, friendsApi, FriendsApiError, friendsErrorMessage, inviteLink, normalizeFriendCode,
   normalizeSearch, SEARCH_MIN, type FoundPlayer, type Friend, type FriendsApi, type FriendsList,
 } from './friendsApi';
-import { useFriendsList } from './friendsList';
+import { passingFailure, useFriendsList } from './friendsList';
+import { keepTrying } from './retry';
 import { shareLink } from './share';
 
 type Notice = { text: string; error: boolean };
@@ -147,23 +148,33 @@ export function FriendsSection({
    * computer, can't add anyone unasked), and Add makes you friends at once.
    */
   const [offer, setOffer] = useState<{ name: string } | null>(null);
+  /** What a failed invite check last said, cleared if a later try works. */
+  const inviteNotice = useRef<Notice | null>(null);
   const inviteFailed = (e: unknown) => {
     const error = e instanceof FriendsApiError ? e : new FriendsApiError('unreachable', 0);
     const code = error.code;
-    setNotice({
+    const said = {
       text: friendsErrorMessage(code === 'not-found' ? 'invite-gone' : code === 'own-code' ? 'own-invite' : code), error: true,
-    });
+    };
+    inviteNotice.current = said;
+    setNotice(said);
     // Kept to try again after a lost connection, a busy server or being signed out; anything else won't change.
-    const passing = code === 'unreachable' || code === 'signed-out' || code === 'sign-in-needed' || error.status === 429
-      || error.status >= 500;
+    const passing = passingFailure(error) || code === 'signed-out' || code === 'sign-in-needed';
     if (!passing) onInviteDone();
   };
-  const looking = useRef(false);
+  // Checked again after a lost connection, a busy server or a server error (Dev Plan item 19zy),
+  // and afresh as whoever you are now if you sign in again meanwhile.
   useEffect(() => {
-    if (!signedIn || !invite || looking.current) return;
-    looking.current = true;
-    api.peekInvite(invite).then(setOffer, inviteFailed).finally(() => {
-      looking.current = false;
+    if (!signedIn || !invite) return undefined;
+    return keepTrying(() => api.peekInvite(invite), {
+      done: (found) => {
+        setOffer(found);
+        setNotice((n) => (n !== null && n === inviteNotice.current ? null : n));
+      },
+      failed: (e) => {
+        inviteFailed(e);
+        return passingFailure(e);
+      },
     });
   }, [signedIn, invite, api]);
   const acceptOffer = () => {

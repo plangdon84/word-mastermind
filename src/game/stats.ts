@@ -229,7 +229,8 @@ function solveTimes(replayed: ReplayedGame): number[] {
       // Your time up to the guess that found it, not counting the opponent's turns.
       const target = replayed.mode === 'computer' ? replayed.game.computerSecret : replayed.game.secrets[otherSeat(replayed.seat)];
       const turns = yourTurnTimes(turnGame(replayed)!);
-      const hit = turns.findIndex(({ word }) => word === target);
+      // A blank word is one hidden from a friend (Dev Plan item 19zw), never a find (19zy).
+      const hit = target ? turns.findIndex(({ word }) => word === target) : -1;
       return hit < 0 ? [] : [turns.slice(0, hit + 1).reduce((sum, t) => sum + t.ms, 0) / 1000];
     }
     case 'rush':

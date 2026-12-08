@@ -48,9 +48,18 @@ export function unlockingGames(start = Date.UTC(2026, 8, 1)): Entry[] {
   ];
 }
 
-/** Puts games into this browser's history, then reloads so the app reads them. */
+/**
+ * A page at the app's own address that runs none of the app, for setting up
+ * storage before the app first opens (Dev Plan item 19zy): reloading the app
+ * straight after its first load, while its requests were still going, could
+ * stop WebKit with an internal error.
+ */
+const SETUP_PAGE = '/robots.txt';
+const onSetupPage = (page: Page) => new URL(page.url()).pathname === SETUP_PAGE;
+
+/** Puts games into this browser's history, then opens (or reloads) the app so it reads them. */
 export async function seedHistory(page: Page, entries: readonly Entry[]): Promise<void> {
-  if (page.url() === 'about:blank') await page.goto('/');
+  if (page.url() === 'about:blank') await page.goto(SETUP_PAGE);
   await page.evaluate(async (games) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       // At whatever version the app left it; a new one is made as version 1 did, which the app then upgrades.
@@ -73,12 +82,13 @@ export async function seedHistory(page: Page, entries: readonly Entry[]): Promis
     });
     db.close();
   }, entries);
-  await page.reload();
+  if (onSetupPage(page)) await page.goto('/');
+  else await page.reload();
 }
 
 /** Opens every mode, and skips the tutorial card. */
 export async function unlockAll(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto(SETUP_PAGE);
   await setStorage(page, 'settings', { ...(await getStorage(page, 'settings')), showTutorial: false });
   await seedHistory(page, unlockingGames());
 }

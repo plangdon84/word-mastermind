@@ -1,5 +1,5 @@
 import type { OpenProfile } from './profilePages';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
   createSoloGame, cycleMark, earlierGuess, FEATURES, giveUp, SUGGEST_LIMIT, suggestSolo, marksFitScores, HISTORY_VERSION, pickRandomSecret, SECRET_WORDS, setSoloDifficulty, submitGuess,
   toSoloRecord, type Difficulty, type Marks, type SoloGame,
@@ -86,7 +86,8 @@ export function SoloScreen({ settings, profile, onProfile, resume, onExit, revie
   /** Set when this tab takes another's save: that's never saved back, as it could replace a newer one (Dev Plan item 19d). */
   const adopted = useRef(false);
   // A reviewed game is already saved, and must not replace the game in progress.
-  useEffect(() => {
+  // Saved before the screen shows it (Dev Plan item 19zy), so a reload or a closed tab straight after a guess keeps it.
+  useLayoutEffect(() => {
     if (adopted.current) {
       adopted.current = false;
       return;
