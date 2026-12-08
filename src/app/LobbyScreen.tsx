@@ -26,7 +26,7 @@ import { displayName, type Profile } from './profileStorage';
 import { openReport, WordReportContext, type ReportRequest } from './reportIssue';
 import {
   formatClock, formatClockUp, FoundButton, FoundSoFar, RankBySwitch, RushBar, RushBoard, RushDots, RushSummary, RushWords,
-  someFound, spentSeconds, type RushWordRow,
+  someFound, spentSeconds, useFoundNotice, type RushWordRow,
 } from './rushParts';
 import type { Settings } from './settings';
 import { TurnAlertsPrompt } from './TurnAlerts';
@@ -102,6 +102,7 @@ export function LobbyScreen({ settings, onRankBy, profile, identity, signedIn, o
   const rush = rankByName(rankBy);
   const modeName = lobbyName(kind, rankBy);
   const run = lobby?.run ?? null;
+  const foundNotice = useFoundNotice(run?.words ?? null, run?.current ?? null);
   const playing = lobby?.state === 'playing' && run?.status === 'playing';
   const difficulty: Difficulty = lobby?.settings.difficulty
     ?? (kind === 'competitive' ? ratedDifficultyFor(settings.difficulty) : settings.difficulty);
@@ -220,18 +221,22 @@ export function LobbyScreen({ settings, onRankBy, profile, identity, signedIn, o
     if (busy.current) return null;
     busy.current = true;
     actions.current++;
+    let failed = false;
     try {
       const a = await call();
       setAnswer(a);
       return a;
     } catch (e) {
       fail(e, guess);
-      // The lobby may have moved on (the time ran out, the host started it): show where it is now.
-      api.get(answerRef.current?.lobby.code ?? '').then(setAnswer, () => {});
+      failed = true;
       return null;
     } finally {
       actions.current++;
       busy.current = false;
+      // The lobby may have moved on (the time ran out, the host started it): show where it is now,
+      // through the same check as every other look, so an action sent meanwhile isn't undone (Dev Plan item 19zy).
+      const lobbyCode = answerRef.current?.lobby.code;
+      if (failed && lobbyCode) look(lobbyCode);
     }
   };
 
@@ -302,10 +307,10 @@ export function LobbyScreen({ settings, onRankBy, profile, identity, signedIn, o
 
   usePhysicalKeyboard({ onLetter: typeLetter, onEnter: () => void enter(), onBackspace: backspace });
 
-  const markLetter = (letter: string) => {
+  const markLetter = (letter: string, backwards = false) => {
     if (!run) return;
     const all = run.words.map((_, i) => marks[i] ?? {});
-    setMarks(all.map((m, i) => (i === run.current ? cycleMark(m, letter) : m)));
+    setMarks(all.map((m, i) => (i === run.current ? cycleMark(m, letter, backwards) : m)));
   };
 
   const confirmMoveOn = () => {
@@ -635,7 +640,7 @@ export function LobbyScreen({ settings, onRankBy, profile, identity, signedIn, o
 
         {run && word && (
           <RushBoard difficulty={difficulty} guesses={word.guesses} newestFirst={settings.newestFirst[difficulty]}
-            label={`Your guesses at word ${run.current + 1}`}
+            label={`Your guesses at word ${run.current + 1}`} foundNotice={foundNotice}
             emptyText={run.current === 0 ? `The clock is running${run.setBy ? `: this is ${run.setBy[0]}'s word` : ''}. Type a 5-letter word and press Enter.`
               : `Word ${run.current + 1}${run.setBy ? `, ${run.setBy[run.current]}'s` : ''}: no guesses yet.`}
             marks={shownMarks} onMark={medium ? markLetter : undefined}

@@ -181,7 +181,9 @@ Run `npm test` and `npm run typecheck` before committing.
   ID. A private invite link (`?invite=`, `accounts.invite_key`, resettable)
   makes friends at once (`/api/friends/invite/accept`); never put its key
   in an issue. `worker/src/friends.ts` (D1 `friends`, `lobby_invites`; routes
-  `/api/friends`, `/add`, `/remove`); a challenge is `POST /api/games` with
+  `/api/friends`, `/add`, `/remove`; the friends list and an invite check
+  try again after a lost connection or a server error, `keepTrying` in
+  `src/app/retry.ts`, Dev Plan item 19zy); a challenge is `POST /api/games` with
   `friend` (the room's `invitee` alone may join), a lobby invite is
   `POST /api/lobbies/CODE/invite` (the friends list reads the newest
   10, `MAX_LOBBY_INVITES`, and deletes the rest). The app side is `src/app/friendsApi.ts`
@@ -557,6 +559,9 @@ Run `npm test` and `npm run typecheck` before committing.
   `guess – score`, newest at the bottom. Marks: unmarked = white on black,
   in = white on green, out = black on grey. Medium: tap cycles
   unmarked → in → out → unmarked, applied to that letter in every guess.
+  On a computer a right-click cycles backwards (unmarked → out → in, Dev
+  Plan item 19zx; `cycleMark`'s `backwards`), with no browser menu anywhere in
+  the guess list's box; phones are unchanged.
   Hard: all unmarked, no interactivity. ☰ Highlights: Check for mistakes (do the
   marks fit the scores? letter logic only, `marksFitScores`) and Clear all highlights.
   Header rows: name/profile/☰ (New game is in ☰); You vs. opponent and difficulty; your

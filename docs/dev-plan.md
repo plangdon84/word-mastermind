@@ -18,71 +18,8 @@ Release 2.7.2 (the stack of 19zj, 19zk, 19zl, 19zm, 19zo and 19zp, all
 in Done below) shipped to `main` in PR #97, after 2.7.1 (19zn and 19zq)
 in PR #96. Release 2.8.1 (19zt, 19zu and 19zw, in Done below) shipped
 in PR #110, and 2.8.2 (19zv and 19k, in Done below) in PR #116.
+Release 2.9.0 (19zx and 19zy, in Done below) shipped in PR #121.
 
-**Stack 2.9.0** (planned with the owner on 7 December 2026; run by
-`/execute-stack`)
-
-- Release PR: not opened yet. Each item is its own PR into the release
-  branch, never into `main`
-- Items, in merge order: 19zx, 19zy. The plan's order
-- Threads: single (owner, 7 December 2026). Only two items, and both touch
-  the Rush with Friends screen (19zx's banner, 19zy's lobby look), so 19zy
-  starts once 19zx merges
-- Release note (OK'd by the owner, 7 December 2026), added by the release
-  PR, never an item PR: "Finding a word in a set now says so before the
-  next word", "On a computer, right-click a letter to cycle its mark
-  backwards on Medium", "Bug fixes and improvements" (19zy and SCHWA have
-  no line of their own beyond the last one)
-- Migrations: none; an item that finds it needs one asks the coordinator
-  for the next number (`0037`)
-- Review: none (app only). If an item ends up changing `worker/`, the
-  review gate runs once on the release PR over the whole stack after the
-  last item merges; item PRs skip it
-- The release PR alone edits this plan and `src/app/releases.ts`: it
-  ticks each item and moves it to **Done** as its PR merges
-
-- [ ] **19zx. A found word says so, right-click marks and SCHWA** (issues
-  plangdon84/word-mastermind-archive#321,
-  plangdon84/word-mastermind-archive#323,
-  plangdon84/word-mastermind-archive#322 and
-  plangdon84/word-mastermind-archive#320; app only; 2.9.0, first in its
-  stack, its note in the Stack block)
-  - Issues 321 and 323: finding a word in a set clears the board for the
-    next word with no sign it was found, so a player thought their guesses
-    had vanished. Keep the board clearing, and show a short banner for
-    about 3 seconds ("Found it", the word, and which word of 4 is next)
-    while the board moves on, so no time is lost. The same in Solo Rush,
-    the Daily Set and Rush with Friends (owner, 7 December 2026)
-  - Issue 322: on a computer, a right-click on a letter at Medium cycles
-    its mark backwards (unmarked → out → in → unmarked), the opposite of a
-    left click, and the browser's right-click menu no longer opens over
-    the letters. Phones unchanged, no long press (owner, 7 December 2026).
-    Every screen with Medium marks, and the tutorial's sample game if it
-    takes marks; README "User Interface" updated
-  - Issue 320: SCHWA comes off the guess list (`wordlist/rules/ban.txt`;
-    it was never on the secret list); old games that used it still replay.
-    `npm run wordlist` and `npm run test:wordlist`
-- [ ] **19zy. Test and review follow-ups from 2.8.1 and 2.8.2** (issues
-  plangdon84/word-mastermind-archive#318,
-  plangdon84/word-mastermind-archive#317,
-  plangdon84/word-mastermind-archive#316 and
-  plangdon84/word-mastermind-archive#315; tests and small app fixes, no
-  rule changes; 2.9.0, stacked on 19zx)
-  - Issue 318: in Rush with Friends, the look at the lobby after a failed
-    action goes through the same check as the other looks (19k's), so it
-    can't briefly show an older lobby
-  - Issues 316 and 317: four browser tests that fail at random (the
-    friends-list challenge's Add button on CI; WebKit's internal error on
-    the setup step's reload; the Daily Word's second guess typed right
-    after the first answer; the offline single player guess after
-    reloading). Find each one's cause and fix it; never skip or loosen a
-    test. For the Add button, keep the trace and worker log of a failing
-    run, and consider retrying a failed invite check or friends-list load
-    in the app rather than waiting for the page to be shown again
-  - Issue 315: clear staging's friend profile index (`profile_games`)
-    once, so it rebuilds without 19zw's first version's rows (production
-    untouched); the solve-time stat skips blank words, so a hidden ladder
-    game can never count its first guess as the solve
 - [ ] **19zz. Host-picked Rush with Friends** (issue
   plangdon84/word-mastermind-archive#319; worker and app, review gate; a
   feature release, its notes OK'd by the owner before the first commit)
@@ -169,6 +106,80 @@ in PR #110, and 2.8.2 (19zv and 19k, in Done below) in PR #116.
   view during play
 
 ## Done, latest first
+
+**Stack 2.9.0, shipped in PR #121** (planned with the owner on 7 December 2026; run by
+`/execute-stack`)
+
+- Release PR: branch `claude/epic-babbage-vy5k3u` into `main`. Each item
+  is its own PR into that branch, never into `main`
+- Items, in merge order: 19zx, 19zy. The plan's order
+- Threads: single (owner, 7 December 2026). Only two items, and both touch
+  the Rush with Friends screen (19zx's banner, 19zy's lobby look), so 19zy
+  starts once 19zx merges
+- Release note (OK'd by the owner, 7 December 2026), added by the release
+  PR, never an item PR: "Finding a word in a set now says so before the
+  next word", "On a computer, right-click a letter to cycle its mark
+  backwards on Medium", "Bug fixes and improvements" (19zy and SCHWA have
+  no line of their own beyond the last one)
+- Migrations: none; an item that finds it needs one asks the coordinator
+  for the next number (`0037`)
+- Review: none (app only). If an item ends up changing `worker/`, the
+  review gate runs once on the release PR over the whole stack after the
+  last item merges; item PRs skip it
+- The release PR alone edits this plan and `src/app/releases.ts`: it
+  ticks each item and moves it to **Done** as its PR merges
+- Changed on the way (owner, 7 December 2026): 19zy started early from
+  19zx's branch while #122 waited on an outside tester, and still merged
+  after it; the tester's feedback added one fix to #122 (no browser menu
+  anywhere in the guess box on Medium), which 19zy merged in
+- Checked: no review (no item changed `worker/`); the two items tested
+  together before merging (no conflicts, every unit test passes); the
+  whole browser suite in Chromium and WebKit on the release branch (208
+  passed, 4 skipped, none failed); the owner ran Issue 315's staging step
+
+- [x] **19zy. Test and review follow-ups from 2.8.1 and 2.8.2** (2.9.0, PR #123; issues
+  plangdon84/word-mastermind-archive#318,
+  plangdon84/word-mastermind-archive#317,
+  plangdon84/word-mastermind-archive#316 and
+  plangdon84/word-mastermind-archive#315; tests and small app fixes, no
+  rule changes; 2.9.0, stacked on 19zx)
+  - Issue 318: in Rush with Friends, the look at the lobby after a failed
+    action goes through the same check as the other looks (19k's), so it
+    can't briefly show an older lobby
+  - Issues 316 and 317: four browser tests that fail at random (the
+    friends-list challenge's Add button on CI; WebKit's internal error on
+    the setup step's reload; the Daily Word's second guess typed right
+    after the first answer; the offline single player guess after
+    reloading). Find each one's cause and fix it; never skip or loosen a
+    test. For the Add button, keep the trace and worker log of a failing
+    run, and consider retrying a failed invite check or friends-list load
+    in the app rather than waiting for the page to be shown again
+  - Issue 315: clear staging's friend profile index (`profile_games`)
+    once, so it rebuilds without 19zw's first version's rows (production
+    untouched); the solve-time stat skips blank words, so a hidden ladder
+    game can never count its first guess as the solve
+
+- [x] **19zx. A found word says so, right-click marks and SCHWA** (2.9.0, PR #122; issues
+  plangdon84/word-mastermind-archive#321,
+  plangdon84/word-mastermind-archive#323,
+  plangdon84/word-mastermind-archive#322 and
+  plangdon84/word-mastermind-archive#320; app only; 2.9.0, first in its
+  stack, its note in the Stack block)
+  - Issues 321 and 323: finding a word in a set clears the board for the
+    next word with no sign it was found, so a player thought their guesses
+    had vanished. Keep the board clearing, and show a short banner for
+    about 3 seconds ("Found it", the word, and which word of 4 is next)
+    while the board moves on, so no time is lost. The same in Solo Rush,
+    the Daily Set and Rush with Friends (owner, 7 December 2026)
+  - Issue 322: on a computer, a right-click on a letter at Medium cycles
+    its mark backwards (unmarked → out → in → unmarked), the opposite of a
+    left click, and the browser's right-click menu no longer opens over
+    the letters. Phones unchanged, no long press (owner, 7 December 2026).
+    Every screen with Medium marks, and the tutorial's sample game if it
+    takes marks; README "User Interface" updated
+  - Issue 320: SCHWA comes off the guess list (`wordlist/rules/ban.txt`;
+    it was never on the secret list); old games that used it still replay.
+    `npm run wordlist` and `npm run test:wordlist`
 
 **Stack 2.8.2, shipped in PR #116** (planned with the owner on 25 November 2026;
 run by `/execute-stack`)

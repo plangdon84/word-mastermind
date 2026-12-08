@@ -32,9 +32,14 @@ runs everything but the load test on `main` and on every PR once it's
 marked ready (drafts get only the quick checks), the browser tests in
 Chromium only on a PR and in WebKit too on `main` (Dev Plan item 18ub). To fit
 GitHub's free plan (500 MB of storage, issue #168), it keeps the screenshot
-gallery and Playwright's report only when a test fails, for 3 days, and
+gallery, Playwright's report (with each failing test's trace) and the
+local game server's log only when a test fails, for 3 days, and
 prints each failing page's snapshot in the log; `npm run e2e` makes the
-gallery locally (`e2e-gallery/index.html`).
+gallery locally (`e2e-gallery/index.html`). Tests set up storage on a
+static page of the app's address (`/robots.txt`, `unlockAll` and
+`seedHistory` in `e2e/helpers.ts`), then open the app once: reloading the
+app straight after its first load could stop WebKit with an internal error
+(Dev Plan item 19zy).
 
 ## Where we start
 

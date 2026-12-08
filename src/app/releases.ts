@@ -25,6 +25,14 @@ export interface Release {
 /** Every version, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: '2.9.0',
+    notes: [
+      { text: 'Finding a word in a set now says so before the next word' },
+      { text: 'On a computer, right-click a letter to cycle its mark backwards on Medium' },
+      { text: 'Bug fixes and improvements' },
+    ],
+  },
+  {
     version: '2.8.2',
     notes: [{ text: 'Bug fixes and improvements' }],
   },

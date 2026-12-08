@@ -9,6 +9,13 @@ describe('cycleMark', () => {
     expect([once, twice, thrice]).toEqual([{ a: 'in' }, { a: 'out' }, {}]);
   });
 
+  it('cycles backwards unmarked → out → in → unmarked (a right-click)', () => {
+    const once = cycleMark({}, 'a', true);
+    const twice = cycleMark(once, 'a', true);
+    const thrice = cycleMark(twice, 'a', true);
+    expect([once, twice, thrice]).toEqual([{ a: 'out' }, { a: 'in' }, {}]);
+  });
+
   it('leaves other letters alone and never modifies its input', () => {
     const marks = { a: 'in', b: 'out' } as const;
     expect(cycleMark(marks, 'b')).toEqual({ a: 'in' });

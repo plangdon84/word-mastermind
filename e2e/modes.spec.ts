@@ -26,6 +26,14 @@ async function expectAccessible(page: Page) {
   expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.failureSummary ?? ''}`).join('; ')}`)).toEqual([]);
 }
 
+/**
+ * Waits for the app to take in the server's answer to a guess: the input is
+ * empty again, as a player sees it. The response alone comes a moment before
+ * the app clears the input, and letters typed in that moment are dropped
+ * (Dev Plan item 19zy).
+ */
+const answered = (page: Page) => expect(page.getByRole('img', { name: 'Current guess: empty' })).toBeVisible();
+
 test('Practice: refuses bad words, then a win is saved to the history', async ({ page }) => {
   await unlockAll(page);
   const secret = await startSolo(page);
@@ -51,6 +59,35 @@ test('Practice: refuses bad words, then a win is saved to the history', async ({
   await guess(page, secret);
   await expect(page.getByRole('heading', { name: 'You found it in 2 guesses.' })).toBeVisible();
   await expect.poll(() => historyCount(page)).toBe(before + 1);
+});
+
+test('Medium: a right-click cycles a mark backwards, with no browser menu (item 19zx)', async ({ page }) => {
+  await unlockAll(page);
+  const secret = await startSolo(page);
+  const miss = secret === 'crane' ? 'storm' : 'crane';
+  await guess(page, miss);
+  const letter = miss[0].toUpperCase();
+  const bubble = page.locator('.history').getByRole('button', { name: new RegExp(`^Letter ${letter},`) });
+  await expect(bubble).toHaveAttribute('aria-label', /unmarked/);
+  const menuOpened = () => page.evaluate(() => (window as unknown as { menus: boolean[] }).menus);
+  await page.evaluate(() => {
+    const w = window as unknown as { menus: boolean[] };
+    w.menus = [];
+    document.addEventListener('contextmenu', (e) => w.menus.push(!e.defaultPrevented));
+  });
+  await bubble.click({ button: 'right' });
+  await expect(bubble).toHaveAttribute('aria-label', /marked out/);
+  await bubble.click({ button: 'right' });
+  await expect(bubble).toHaveAttribute('aria-label', /marked in/);
+  await bubble.click({ button: 'right' });
+  await expect(bubble).toHaveAttribute('aria-label', /unmarked/);
+  // A right-click that misses a letter, in the guess list's box, does nothing either (tester's feedback).
+  await page.locator('.history-wrap').click({ button: 'right', position: { x: 10, y: 100 } });
+  await expect(bubble).toHaveAttribute('aria-label', /unmarked/);
+  expect(await menuOpened()).toEqual([false, false, false, false]);
+  // A left click still goes forwards.
+  await bubble.click();
+  await expect(bubble).toHaveAttribute('aria-label', /marked in/);
 });
 
 test('two player vs. the computer: finding its word ends the game', async ({ page }) => {
@@ -82,6 +119,13 @@ test('Solo Crush: four words in a row, then the result', async ({ page }) => {
   // Found so far shows only the words found, in place of the board, until Back (Dev Plan item 18zr).
   await expect(button(page, 'Found so far')).toHaveCount(0);
   await guess(page, words[0]);
+  // The board moves on at once, under a banner saying so for about 3 seconds (Dev Plan item 19zx).
+  const banner = page.locator('.found-banner');
+  await expect(banner).toContainText('Found it!');
+  await expect(banner.locator('.found-word')).toHaveText(words[0].toUpperCase());
+  await expect(banner.locator('.found-next')).toHaveText('Word 2 of 4 next');
+  await expect(page.getByText(/Word 2: no guesses yet/)).toBeVisible();
+  await expect(banner).toHaveCount(0, { timeout: 6000 });
   // A no-break space: the button's flex layout drops a plain one at the start of the span ("Foundso far").
   await expect(button(page, 'Found so far').locator('.found-rest')).toHaveJSProperty('textContent', '\u00a0so far');
   await button(page, 'Found so far').click();
@@ -124,6 +168,7 @@ test("Daily Set: today's words, once a day", async ({ page }) => {
     await guess(page, word);
     const { run } = await (await reply).json() as { run: { words: { guesses: { guess: string; isWin: boolean }[] }[] } };
     if (run.words.some((w) => w.guesses.some((g) => g.isWin && g.guess === word))) remaining.splice(remaining.indexOf(word), 1);
+    if (remaining.length > 0) await answered(page);
   }
   await expect(result).toBeVisible();
   // Its badges (Daily Set on Medium, at least) show here, as other modes' do (issue 231).
@@ -160,6 +205,7 @@ test('Daily Word: one word for everyone, once a day, on its own board', async ({
   const reply = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/daily/word/guess');
   await guess(page, 'storm');
   await reply;
+  await answered(page);
   // e2e/worker.ts sets the test Daily Word.
   await guess(page, TEST_DAILY_WORD);
   const result = page.locator('.rush-result');

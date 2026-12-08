@@ -63,3 +63,8 @@ ginks
 gripy
 tsadi
 wames
+
+# A loanword for a speech sound, reported from the app and decided with the
+# owner on 7 December 2026 (Dev Plan item 19zx); it was never a secret word,
+# and old games holding it still replay.
+schwa

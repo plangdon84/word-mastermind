@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { replayEntry, type HistoryEntry } from './history';
 import { computeStats, IDLE_CAP_MS } from './stats';
+import { hidePvpSecrets } from './pvp';
 import type { Strength } from './computer';
 import { daily, DAY, friend, friendEntry, lobby, rush, solo, soloEntry, versus } from './testGames';
 import { GUESS_WORDS, SECRET_WORDS } from './wordLists';
@@ -219,6 +220,16 @@ describe("the server's modes", () => {
     ], NOW);
     expect(stats.modes.friend.record).toMatchObject({ wins: 2 });
     expect(stats.modes.friend.best).toEqual({ id: 'f2', value: 2 });
+  });
+
+  it("never counts a hidden guess as finding a hidden word (Dev Plan item 19zy)", () => {
+    // A game as a friend reads it (Dev Plan item 19zw): both words and every guess blank.
+    const entry = friendEntry('h1', T, { you: ['crane', 'beach'], them: ['house', 'crane'] });
+    if (entry.mode !== 'friend') throw new Error('a friend game');
+    const record = hidePvpSecrets(entry.record, ['host', 'guest']);
+    const stats = computeStats([{ id: 'h1', replayed: replayEntry({ ...entry, record })! }], NOW);
+    expect(stats.modes.friend.played).toBe(1);
+    expect(stats.modes.friend.fastest).toBeNull();
   });
 
   it('count rated ladder games only as the ladder, people and computers apart (Dev Plan item 19t)', () => {

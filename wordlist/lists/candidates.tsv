@@ -8699,7 +8699,7 @@ schav	guess	size 80 > 35	80	n0	_
 schiz	guess	size 80 > 35	80	n0	_			
 schmo	guess	size 60 > 35	60	n0	_			
 schul	guess	size 80 > 35	80	n0	_			
-schwa	guess	size 50 > 35	50	n0	_			
+schwa	banned	ban.txt	50	n0	_			
 scion	guess	size 50 > 35	50	n0	_			
 sclim	rejected	size 85 > 80	85	v0	_		[ukacd]	
 scoff	guess	repeated letters	35	m0	_			

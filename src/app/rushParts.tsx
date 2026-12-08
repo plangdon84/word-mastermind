@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   FEATURES, RANK_BYS, rankByHow, rankByName, SUGGEST_LIMIT, type Difficulty, type GuessResult, type Marks, type RankBy,
 } from '../game';
@@ -103,13 +103,64 @@ export function RushBar({ dots, found, clock, clockLabel, paused = false, childr
   );
 }
 
+/** The banner after a word is found (Dev Plan item 19zx): the word, and which word is next. */
+export interface FoundNotice {
+  word: string;
+  /** The next word's number, from 1. */
+  next: number;
+  total: number;
+}
+
+/** How long the banner shows. The board has moved on already, so no time is lost. */
+export const FOUND_NOTICE_MS = 3000;
+
+/**
+ * The found-word banner for a run: set for {@link FOUND_NOTICE_MS} when the
+ * word being played moves on because the last one was found and another
+ * follows, never on opening a run part way, after giving a word up or on the
+ * last word (the result shows then).
+ */
+export function useFoundNotice(
+  words: readonly { word: string | null; outcome: string | null }[] | null,
+  current: number | null,
+): FoundNotice | null {
+  const [notice, setNotice] = useState<FoundNotice | null>(null);
+  const was = useRef(current);
+  useEffect(() => {
+    const before = was.current;
+    was.current = current;
+    setNotice(null);
+    if (!words || before === null || current === null || current !== before + 1 || current >= words.length) return;
+    const found = words[before];
+    if (found?.outcome !== 'solved' || !found.word) return;
+    setNotice({ word: found.word, next: current + 1, total: words.length });
+    const timer = setTimeout(() => setNotice(null), FOUND_NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [current]);
+  return notice;
+}
+
+/** The found-word banner, over the top of the new word's empty board, so nothing moves. */
+export function FoundBanner({ notice }: { notice: FoundNotice | null }) {
+  return (
+    <div class="found-banner-wrap" role="status">
+      {notice && (
+        <p class="found-banner">
+          <b>Found it!</b> <span class="found-word">{notice.word.toUpperCase()}</span>
+          <span class="found-next">Word {notice.next} of {notice.total} next</span>
+        </p>
+      )}
+    </div>
+  );
+}
+
 /**
  * The word being played: its guesses (scores only on Extreme), then, unless
  * `entry` is false (a question is being asked), the input, its message line,
  * Easy's Suggest and the keyboard.
  */
 export function RushBoard({
-  difficulty, guesses, newestFirst, label, emptyText, marks, onMark, openDef, onToggleDef,
+  difficulty, guesses, newestFirst, label, emptyText, marks, onMark, openDef, onToggleDef, foundNotice = null,
   entry, draft, shake, onShakeEnd, message, suggested, onSuggest, onShuffle, onLetter, onEnter, onBackspace,
 }: {
   difficulty: Difficulty;
@@ -119,9 +170,11 @@ export function RushBoard({
   emptyText: string;
   /** The marks shown (Easy's and Medium's), and on Medium what tapping a letter does. */
   marks: Marks | undefined;
-  onMark?: (letter: string) => void;
+  onMark?: (letter: string, backwards?: boolean) => void;
   openDef: number;
   onToggleDef: (index: number) => void;
+  /** The banner after a word is found ({@link useFoundNotice}). */
+  foundNotice?: FoundNotice | null;
   entry: boolean;
   draft: string;
   shake: boolean;
@@ -137,6 +190,7 @@ export function RushBoard({
 }) {
   return (
     <>
+      <FoundBanner notice={foundNotice} />
       {difficulty === 'extreme' ? (
         <ScoreHistory guesses={guesses} newestFirst={newestFirst} />
       ) : (

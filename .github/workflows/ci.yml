@@ -187,3 +187,10 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 3
+      # The local game server's log, beside the report's traces (Dev Plan item 19zy).
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: worker-log
+          path: e2e/.state/worker.log
+          retention-days: 3
