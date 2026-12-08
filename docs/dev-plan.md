@@ -18,28 +18,7 @@ Release 2.7.2 (the stack of 19zj, 19zk, 19zl, 19zm, 19zo and 19zp, all
 in Done below) shipped to `main` in PR #97, after 2.7.1 (19zn and 19zq)
 in PR #96. Release 2.8.1 (19zt, 19zu and 19zw, in Done below) shipped
 in PR #110, and 2.8.2 (19zv and 19k, in Done below) in PR #116.
-
-**Stack 2.9.0** (planned with the owner on 7 December 2026; run by
-`/execute-stack`)
-
-- Release PR: branch `claude/epic-babbage-vy5k3u` into `main`. Each item
-  is its own PR into that branch, never into `main`
-- Items, in merge order: 19zx, 19zy. The plan's order
-- Threads: single (owner, 7 December 2026). Only two items, and both touch
-  the Rush with Friends screen (19zx's banner, 19zy's lobby look), so 19zy
-  starts once 19zx merges
-- Release note (OK'd by the owner, 7 December 2026), added by the release
-  PR, never an item PR: "Finding a word in a set now says so before the
-  next word", "On a computer, right-click a letter to cycle its mark
-  backwards on Medium", "Bug fixes and improvements" (19zy and SCHWA have
-  no line of their own beyond the last one)
-- Migrations: none; an item that finds it needs one asks the coordinator
-  for the next number (`0037`)
-- Review: none (app only). If an item ends up changing `worker/`, the
-  review gate runs once on the release PR over the whole stack after the
-  last item merges; item PRs skip it
-- The release PR alone edits this plan and `src/app/releases.ts`: it
-  ticks each item and moves it to **Done** as its PR merges
+Release 2.9.0 (19zx and 19zy, in Done below) shipped in PR #121.
 
 - [ ] **19zz. Host-picked Rush with Friends** (issue
   plangdon84/word-mastermind-archive#319; worker and app, review gate; a
@@ -127,6 +106,36 @@ in PR #110, and 2.8.2 (19zv and 19k, in Done below) in PR #116.
   view during play
 
 ## Done, latest first
+
+**Stack 2.9.0, shipped in PR #121** (planned with the owner on 7 December 2026; run by
+`/execute-stack`)
+
+- Release PR: branch `claude/epic-babbage-vy5k3u` into `main`. Each item
+  is its own PR into that branch, never into `main`
+- Items, in merge order: 19zx, 19zy. The plan's order
+- Threads: single (owner, 7 December 2026). Only two items, and both touch
+  the Rush with Friends screen (19zx's banner, 19zy's lobby look), so 19zy
+  starts once 19zx merges
+- Release note (OK'd by the owner, 7 December 2026), added by the release
+  PR, never an item PR: "Finding a word in a set now says so before the
+  next word", "On a computer, right-click a letter to cycle its mark
+  backwards on Medium", "Bug fixes and improvements" (19zy and SCHWA have
+  no line of their own beyond the last one)
+- Migrations: none; an item that finds it needs one asks the coordinator
+  for the next number (`0037`)
+- Review: none (app only). If an item ends up changing `worker/`, the
+  review gate runs once on the release PR over the whole stack after the
+  last item merges; item PRs skip it
+- The release PR alone edits this plan and `src/app/releases.ts`: it
+  ticks each item and moves it to **Done** as its PR merges
+- Changed on the way (owner, 7 December 2026): 19zy started early from
+  19zx's branch while #122 waited on an outside tester, and still merged
+  after it; the tester's feedback added one fix to #122 (no browser menu
+  anywhere in the guess box on Medium), which 19zy merged in
+- Checked: no review (no item changed `worker/`); the two items tested
+  together before merging (no conflicts, every unit test passes); the
+  whole browser suite in Chromium and WebKit on the release branch (208
+  passed, 4 skipped, none failed); the owner ran Issue 315's staging step
 
 - [x] **19zy. Test and review follow-ups from 2.8.1 and 2.8.2** (2.9.0, PR #123; issues
   plangdon84/word-mastermind-archive#318,
