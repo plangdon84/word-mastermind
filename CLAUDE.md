@@ -558,8 +558,8 @@ Run `npm test` and `npm run typecheck` before committing.
   in = white on green, out = black on grey. Medium: tap cycles
   unmarked → in → out → unmarked, applied to that letter in every guess.
   On a computer a right-click cycles backwards (unmarked → out → in, Dev
-  Plan item 19zx; `cycleMark`'s `backwards`), with no browser menu over the
-  letters; phones are unchanged.
+  Plan item 19zx; `cycleMark`'s `backwards`), with no browser menu anywhere in
+  the guess list's box; phones are unchanged.
   Hard: all unmarked, no interactivity. ☰ Highlights: Check for mistakes (do the
   marks fit the scores? letter logic only, `marksFitScores`) and Clear all highlights.
   Header rows: name/profile/☰ (New game is in ☰); You vs. opponent and difficulty; your

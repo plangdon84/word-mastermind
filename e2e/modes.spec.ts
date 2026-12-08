@@ -73,7 +73,10 @@ test('Medium: a right-click cycles a mark backwards, with no browser menu (item 
   await expect(bubble).toHaveAttribute('aria-label', /marked in/);
   await bubble.click({ button: 'right' });
   await expect(bubble).toHaveAttribute('aria-label', /unmarked/);
-  expect(await menuOpened()).toEqual([false, false, false]);
+  // A right-click that misses a letter, in the guess list's box, does nothing either (tester's feedback).
+  await page.locator('.history-wrap').click({ button: 'right', position: { x: 10, y: 100 } });
+  await expect(bubble).toHaveAttribute('aria-label', /unmarked/);
+  expect(await menuOpened()).toEqual([false, false, false, false]);
   // A left click still goes forwards.
   await bubble.click();
   await expect(bubble).toHaveAttribute('aria-label', /marked in/);

@@ -858,7 +858,8 @@ guess bubbles keep their grey.
   unmarked → in → out → unmarked (a physical Enter afterwards submits the
   guess; it doesn't cycle the bubble again). On a computer, a right-click
   cycles it backwards, unmarked → out → in → unmarked, and the browser's
-  right-click menu doesn't open over the letters (Dev Plan item 19zx,
+  right-click menu doesn't open anywhere in the guess list's box, so a
+  right-click that misses a letter does nothing (Dev Plan item 19zx,
   Issue 322 in the archive); phones are unchanged, with no long press. A mark applies to the letter across every
   guess, so marking one `a` as in turns every `a` green. The ☰ menu's
   **Highlights** offers **Check for mistakes**, which says only whether your marks fit
