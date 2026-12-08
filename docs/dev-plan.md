@@ -41,27 +41,6 @@ in PR #110, and 2.8.2 (19zv and 19k, in Done below) in PR #116.
 - The release PR alone edits this plan and `src/app/releases.ts`: it
   ticks each item and moves it to **Done** as its PR merges
 
-- [ ] **19zy. Test and review follow-ups from 2.8.1 and 2.8.2** (issues
-  plangdon84/word-mastermind-archive#318,
-  plangdon84/word-mastermind-archive#317,
-  plangdon84/word-mastermind-archive#316 and
-  plangdon84/word-mastermind-archive#315; tests and small app fixes, no
-  rule changes; 2.9.0, stacked on 19zx)
-  - Issue 318: in Rush with Friends, the look at the lobby after a failed
-    action goes through the same check as the other looks (19k's), so it
-    can't briefly show an older lobby
-  - Issues 316 and 317: four browser tests that fail at random (the
-    friends-list challenge's Add button on CI; WebKit's internal error on
-    the setup step's reload; the Daily Word's second guess typed right
-    after the first answer; the offline single player guess after
-    reloading). Find each one's cause and fix it; never skip or loosen a
-    test. For the Add button, keep the trace and worker log of a failing
-    run, and consider retrying a failed invite check or friends-list load
-    in the app rather than waiting for the page to be shown again
-  - Issue 315: clear staging's friend profile index (`profile_games`)
-    once, so it rebuilds without 19zw's first version's rows (production
-    untouched); the solve-time stat skips blank words, so a hidden ladder
-    game can never count its first guess as the solve
 - [ ] **19zz. Host-picked Rush with Friends** (issue
   plangdon84/word-mastermind-archive#319; worker and app, review gate; a
   feature release, its notes OK'd by the owner before the first commit)
@@ -148,6 +127,28 @@ in PR #110, and 2.8.2 (19zv and 19k, in Done below) in PR #116.
   view during play
 
 ## Done, latest first
+
+- [x] **19zy. Test and review follow-ups from 2.8.1 and 2.8.2** (2.9.0, PR #123; issues
+  plangdon84/word-mastermind-archive#318,
+  plangdon84/word-mastermind-archive#317,
+  plangdon84/word-mastermind-archive#316 and
+  plangdon84/word-mastermind-archive#315; tests and small app fixes, no
+  rule changes; 2.9.0, stacked on 19zx)
+  - Issue 318: in Rush with Friends, the look at the lobby after a failed
+    action goes through the same check as the other looks (19k's), so it
+    can't briefly show an older lobby
+  - Issues 316 and 317: four browser tests that fail at random (the
+    friends-list challenge's Add button on CI; WebKit's internal error on
+    the setup step's reload; the Daily Word's second guess typed right
+    after the first answer; the offline single player guess after
+    reloading). Find each one's cause and fix it; never skip or loosen a
+    test. For the Add button, keep the trace and worker log of a failing
+    run, and consider retrying a failed invite check or friends-list load
+    in the app rather than waiting for the page to be shown again
+  - Issue 315: clear staging's friend profile index (`profile_games`)
+    once, so it rebuilds without 19zw's first version's rows (production
+    untouched); the solve-time stat skips blank words, so a hidden ladder
+    game can never count its first guess as the solve
 
 - [x] **19zx. A found word says so, right-click marks and SCHWA** (2.9.0, PR #122; issues
   plangdon84/word-mastermind-archive#321,
