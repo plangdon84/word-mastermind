@@ -508,7 +508,7 @@ export function TwoPlayerScreen({ settings, profile, onProfile, resume, onExit, 
               <History guesses={yourGuesses} newestFirst={settings.newestFirst[difficulty]} openDef={openYou}
                 marks={shownMarks} practiceFrom={playOn.guesses.length > 0 ? game.humanGuesses.length : undefined}
                 onMark={medium && !reviewing
-                  ? (letter) => (playOn.practised ? playOn.setMarks(cycleMark(playOn.marks, letter)) : setMarks(cycleMark(marks, letter)))
+                  ? (letter, back) => (playOn.practised ? playOn.setMarks(cycleMark(playOn.marks, letter, back)) : setMarks(cycleMark(marks, letter, back)))
                   : undefined}
                 onToggleDef={(i) => setOpenYou(openYou === i ? -1 : i)} />
             )}

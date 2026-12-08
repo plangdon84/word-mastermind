@@ -13,9 +13,19 @@ const NEXT: Record<Mark | 'unmarked', Mark | undefined> = {
   out: undefined,
 };
 
-/** Tapping a letter cycles it unmarked → in → out → unmarked. Returns new marks. */
-export function cycleMark(marks: Marks, letter: string): Marks {
-  const next = NEXT[marks[letter] ?? 'unmarked'];
+const BACK: Record<Mark | 'unmarked', Mark | undefined> = {
+  unmarked: 'out',
+  out: 'in',
+  in: undefined,
+};
+
+/**
+ * Tapping a letter cycles it unmarked → in → out → unmarked; `backwards` (a
+ * right-click on a computer, Dev Plan item 19zx) cycles it unmarked → out →
+ * in → unmarked. Returns new marks.
+ */
+export function cycleMark(marks: Marks, letter: string, backwards = false): Marks {
+  const next = (backwards ? BACK : NEXT)[marks[letter] ?? 'unmarked'];
   const { [letter]: _previous, ...rest } = marks;
   return next ? { ...rest, [letter]: next } : rest;
 }
